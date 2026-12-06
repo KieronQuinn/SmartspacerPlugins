@@ -1,7 +1,8 @@
 {
 	"description": "Monitor your health focuses from your home screen, lock screen and always on display with a Complication provided by the Google Health plugin",
 	"download_url": "https://github.com/KieronQuinn/SmartspacerPlugins/releases/download/googlehealth/googlehealth-release.apk",
-	"version_code": 100,
+	"version_code": 101,
+	"changelog": "- Fixed Complications incorrectly showing as unavailable",
 	"required_package": "com.fitbit.FitbitMobile",
 	"screenshots": ["https://raw.githubusercontent.com/KieronQuinn/SmartspacerPlugins/refs/heads/main/googlehealth/screenshots/1.jpg", "https://raw.githubusercontent.com/KieronQuinn/SmartspacerPlugins/refs/heads/main/googlehealth/screenshots/2.jpg"]
 }
