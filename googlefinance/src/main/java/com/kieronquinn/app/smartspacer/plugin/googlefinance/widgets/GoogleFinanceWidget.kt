@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Context
 import android.os.Build
+import android.util.Log
 import android.widget.ImageView
 import android.widget.ListView
 import android.widget.RemoteViews
@@ -16,6 +17,7 @@ import com.kieronquinn.app.smartspacer.plugin.googlefinance.model.FinancialWidge
 import com.kieronquinn.app.smartspacer.plugin.googlefinance.repositories.GoogleFinanceRepository
 import com.kieronquinn.app.smartspacer.sdk.provider.SmartspacerWidgetProvider
 import com.kieronquinn.app.smartspacer.sdk.utils.RemoteAdapter
+import com.kieronquinn.app.smartspacer.sdk.utils.dumpToLog
 import com.kieronquinn.app.smartspacer.sdk.utils.findByType
 import com.kieronquinn.app.smartspacer.sdk.utils.viewstructure.ViewGroup
 import com.kieronquinn.app.smartspacer.sdk.utils.viewstructure.mapWidgetViewStructure
@@ -32,8 +34,6 @@ class GoogleFinanceWidget: SmartspacerWidgetProvider() {
             "com.google.android.apps.search.widgets.stocks.StocksWidgetReceiver"
         )
 
-        private const val IDENTIFIER_LIST = "list"
-
         private const val IDENTIFIER_PRICE_TREND = "price_trend"
         private const val IDENTIFIER_CLOSING_PRICE = "closing_price"
         private const val IDENTIFIER_NAME = "name"
@@ -44,17 +44,15 @@ class GoogleFinanceWidget: SmartspacerWidgetProvider() {
         private const val IDENTIFIER_DIRECTION = "direction"
 
         private val STRUCTURE_ITEM: ViewGroup.() -> Unit = {
-            relativeLayout {
-                relativeLayout {
-                    relativeLayout {
-                        relativeLayout {
+            frameLayout {
+                frameLayout {
+                    frameLayout {
+                        linearLayout {
                             linearLayout {
-                                linearLayout {
-                                    linearLayout(STRUCTURE_ITEM_TOP)
-                                    relativeLayout(STRUCTURE_ITEM_RIGHT)
-                                }
-                                relativeLayout(STRUCTURE_ITEM_BOTTOM)
+                                linearLayout(STRUCTURE_ITEM_TOP)
+                                frameLayout(STRUCTURE_ITEM_RIGHT)
                             }
+                            frameLayout(STRUCTURE_ITEM_BOTTOM)
                         }
                     }
                 }
@@ -100,10 +98,10 @@ class GoogleFinanceWidget: SmartspacerWidgetProvider() {
         }
 
         private val STRUCTURE_ITEM_NO_CHART: ViewGroup.() -> Unit = {
-            relativeLayout {
-                relativeLayout {
-                    relativeLayout {
-                        relativeLayout {
+            frameLayout {
+                frameLayout {
+                    frameLayout {
+                        frameLayout {
                             linearLayout {
                                 index = 1
                                 linearLayout {
@@ -123,7 +121,7 @@ class GoogleFinanceWidget: SmartspacerWidgetProvider() {
                                             id = IDENTIFIER_TREND
                                         }
                                     }
-                                    relativeLayout {
+                                    frameLayout {
                                         imageView {
                                             index = 1
                                             id = IDENTIFIER_DIRECTION
@@ -198,7 +196,10 @@ class GoogleFinanceWidget: SmartspacerWidgetProvider() {
 
     private fun RemoteViews.loadFinancialItem(): FinancialItem? {
         val views = load() ?: return null
+        Log.d("GFW", "1")
+        views.dumpToLog("GFW2")
         val structure = mapWidgetViewStructure(views, STRUCTURE_ITEM_NO_CHART) ?: return null
+        Log.d("GFW", "2")
         val name = structure.findViewByStructureId<TextView>(views, IDENTIFIER_NAME)
         val trend = structure.findViewByStructureId<TextView>(views, IDENTIFIER_TREND)
         val priceFirst = structure.findViewByStructureId<TextView>(views, IDENTIFIER_PRICE_FIRST)

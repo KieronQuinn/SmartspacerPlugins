@@ -100,7 +100,7 @@ class GoogleFinanceRepositoryImpl(
     }
 
     private fun Bitmap.tint(colour: Int, background: Int): Bitmap {
-        return Bitmap.createBitmap(width, height, config).apply {
+        return Bitmap.createBitmap(width, height, config!!).apply {
             val canvas = Canvas(this)
             canvas.drawColor(background)
             val paint = Paint()

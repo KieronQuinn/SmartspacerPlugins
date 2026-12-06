@@ -1,8 +1,15 @@
 package com.kieronquinn.app.smartspacer.plugin.googlehealth.model
 
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.drawable.Drawable
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.core.content.ContextCompat
 import com.kieronquinn.app.smartspacer.plugin.googlehealth.R
+import kotlin.math.abs
 
 enum class HealthMetric(
     @StringRes val label: Int,
@@ -93,6 +100,59 @@ enum class HealthMetric(
     );
 
     companion object {
-        fun forIcon(icon: String) = entries.firstOrNull { it.icon == icon }
+        private const val ICON_SIZE = 48
+
+        fun forDrawable(context: Context, drawable: Drawable): HealthMetric? {
+            val targetBitmap = drawable.toNormalizedBitmap(ICON_SIZE)
+            return entries.firstOrNull { metric ->
+                val filledBitmap = ContextCompat.getDrawable(context, metric.iconFilled)
+                    ?.toNormalizedBitmap(ICON_SIZE)
+                if (filledBitmap != null && targetBitmap.matchesIcon(filledBitmap, metric.name)) {
+                    return@firstOrNull true
+                }
+                if (metric.iconOutline != metric.iconFilled) {
+                    val outlineBitmap = ContextCompat.getDrawable(context, metric.iconOutline)
+                        ?.toNormalizedBitmap(ICON_SIZE)
+                    if (outlineBitmap != null && targetBitmap.matchesIcon(outlineBitmap, metric.name)) {
+                        return@firstOrNull true
+                    }
+                }
+                false
+            }
+        }
+
+        private fun Drawable.toNormalizedBitmap(size: Int): Bitmap {
+            val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+            val canvas = Canvas(bitmap)
+            val drawableMut = constantState?.newDrawable()?.mutate() ?: mutate()
+            drawableMut.setTint(Color.WHITE)
+            drawableMut.setBounds(0, 0, size, size)
+            drawableMut.draw(canvas)
+            return bitmap
+        }
+
+        private fun Bitmap.matchesIcon(other: Bitmap, name: String, maxDiffRatio: Float = 0.05f): Boolean {
+            if (width != other.width || height != other.height) return false
+            if (sameAs(other)) return true
+
+            val pixels1 = IntArray(width * height)
+            val pixels2 = IntArray(width * height)
+            getPixels(pixels1, 0, width, 0, 0, width, height)
+            other.getPixels(pixels2, 0, width, 0, 0, width, height)
+
+            var diffCount = 0
+            val maxDiff = (pixels1.size * maxDiffRatio).toInt()
+            for (i in pixels1.indices) {
+                val alpha1 = (pixels1[i] ushr 24)
+                val alpha2 = (pixels2[i] ushr 24)
+                if (abs(alpha1 - alpha2) > 20) {
+                    diffCount++
+                    if (diffCount > maxDiff) {
+                        return false
+                    }
+                }
+            }
+            return true
+        }
     }
 }

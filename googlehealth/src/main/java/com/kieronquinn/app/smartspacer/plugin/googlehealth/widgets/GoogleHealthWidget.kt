@@ -1,6 +1,5 @@
 package com.kieronquinn.app.smartspacer.plugin.googlehealth.widgets
 
-import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
@@ -87,7 +86,7 @@ class GoogleHealthWidget: SmartspacerWidgetProvider() {
     }
 
     private fun LinearLayout.loadColumn(refresh: PendingIntent?): List<HealthItem> {
-        return children.filterIsInstance<FrameLayout>().toList().mapNotNull {
+        return children.filterIsInstance<FrameLayout>().toList().mapIndexedNotNull { index, it ->
             it.loadRow(refresh)
         }
     }
@@ -96,10 +95,9 @@ class GoogleHealthWidget: SmartspacerWidgetProvider() {
         val click = getClickPendingIntent() ?: return null
         val imageViews = findViewsByType(ImageView::class.java)
         val textViews = findViewsByType(TextView::class.java)
-        val metric = imageViews.reversed().getOrNull(1)?.let {
-            val resourceId = it.getResource() ?: return@let null
-            val resourceName = context.resources.getResourceEntryName(resourceId)
-            HealthMetric.forIcon(resourceName)
+        val metric = imageViews.reversed().firstNotNullOfOrNull { imageView ->
+            val drawable = imageView.drawable
+            HealthMetric.forDrawable(provideContext(), drawable)
         } ?: return null
         val title = textViews.getOrNull(0)?.text?.toString() ?: return null
         val content = textViews.getOrNull(1)?.text?.toString() ?: return null
@@ -115,13 +113,6 @@ class GoogleHealthWidget: SmartspacerWidgetProvider() {
             width = WIDGET_WIDTH,
             height = WIDGET_HEIGHT
         )
-    }
-
-    @SuppressLint("DiscouragedPrivateApi")
-    private fun ImageView.getResource(): Int? {
-        return ImageView::class.java.getDeclaredField("mResource").apply {
-            isAccessible = true
-        }.getInt(this).takeIf { it > 0 }
     }
 
 }
