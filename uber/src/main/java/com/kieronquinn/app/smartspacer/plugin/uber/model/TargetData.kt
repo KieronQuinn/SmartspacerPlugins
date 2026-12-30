@@ -9,5 +9,5 @@ data class TargetData(
     val icon: Icon,
     val title: String,
     val subtitle: String,
-    val image: Bitmap
+    val image: Bitmap?
 )

@@ -2,6 +2,7 @@ package com.kieronquinn.app.smartspacer.plugin.uber.targets
 
 import android.content.ComponentName
 import android.content.Context
+import android.graphics.Bitmap
 import com.google.gson.Gson
 import com.kieronquinn.app.smartspacer.plugin.shared.repositories.DataRepository
 import com.kieronquinn.app.smartspacer.plugin.shared.ui.activities.BaseConfigurationActivity.Companion.createIntent
@@ -73,8 +74,8 @@ class UberTarget: SmartspacerTargetProvider() {
         smartspacerId: String,
         config: UberTargetData
     ): SmartspaceTarget {
-        return if(config.showExpandedInfo) {
-            toTargetWithImage(smartspacerId)
+        return if(config.showExpandedInfo && image != null) {
+            toTargetWithImage(smartspacerId, image)
         } else{
             toTargetBasic(smartspacerId)
         }.apply {
@@ -84,7 +85,7 @@ class UberTarget: SmartspacerTargetProvider() {
         }
     }
 
-    private fun TargetData.toTargetWithImage(smartspacerId: String): SmartspaceTarget {
+    private fun TargetData.toTargetWithImage(smartspacerId: String, image: Bitmap): SmartspaceTarget {
         return TargetTemplate.Image(
             provideContext(),
             "${smartspacerId}_${notification.id}",

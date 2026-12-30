@@ -9,10 +9,10 @@ data class NotificationData(
     val icon: Icon,
     val title: String,
     val subtitle: String,
-    val progress: Float,
-    val progressCar: Bitmap,
-    val driver: Bitmap,
-    val car: Bitmap,
-    val expandedTitle: String,
-    val expandedSubtitle: String
+    val progress: Float?,
+    val progressCar: Bitmap?,
+    val driver: Bitmap?,
+    val car: Bitmap?,
+    val expandedTitle: String?,
+    val expandedSubtitle: String?
 )

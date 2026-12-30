@@ -45,43 +45,53 @@ private val textPaint = Paint().apply {
 
 fun Context.drawNotificationData(
     data: NotificationData
-): Bitmap = Bitmap.createBitmap(CANVAS_WIDTH, CANVAS_HEIGHT, Bitmap.Config.ARGB_8888).apply {
-    val canvas = Canvas(this)
-    canvas.drawNotificationData(this@drawNotificationData, data)
+): Bitmap? {
+    val title = data.expandedTitle?.takeIf { it.isNotBlank() }
+    val subtitle = data.expandedSubtitle?.takeIf { it.isNotBlank() }
+    if (data.progress == null && data.driver == null && data.car == null &&
+        title == null && subtitle == null) return null
+    return Bitmap.createBitmap(CANVAS_WIDTH, CANVAS_HEIGHT, Bitmap.Config.ARGB_8888).apply {
+        val canvas = Canvas(this)
+        canvas.drawNotificationData(this@drawNotificationData, data, title, subtitle)
+    }
 }
 
 private fun Canvas.drawNotificationData(
     context: Context,
-    data: NotificationData
+    data: NotificationData,
+    title: String?,
+    subtitle: String?
 ) {
     val font = context.getFont()
-    val progressCar = data.progressCar.makeSquare().scale(VEHICLE_SIZE, VEHICLE_SIZE)
-    progressCar.density = 0
-    val driver = data.driver.scale(IMAGE_SIZE, IMAGE_SIZE)
-    driver.density = 0
-    val car = data.car.resize(IMAGES_WIDTH, IMAGE_SIZE)
-    car.density = 0
+    val driver = data.driver?.scale(IMAGE_SIZE, IMAGE_SIZE)?.apply { density = 0 }
+    val car = data.car?.resize(IMAGES_WIDTH, IMAGE_SIZE)?.apply { density = 0 }
     fillPaint.color = context.getBackground()
     drawRect(0f, 0f, width.toFloat(), height.toFloat(), fillPaint)
-    drawProgress(
-        data.progress,
-        progressCar,
-        context.getUnfilledLineColour(),
-        context.getFilledLineColour()
-    )
-    val imagesLeft = (width / 2f) - (car.width / 2f)
-    val imagesTop = CANVAS_PADDING * 1.5f
-    drawBitmap(car, imagesLeft, imagesTop, null)
-    drawBitmap(driver, imagesLeft - 8f, imagesTop, null)
-    val titleTop = imagesTop + car.height + 16f + FONT_BIGGER
-    val subtitleTop = titleTop + 8f + FONT_SMALLER
+    data.progress?.let { progress ->
+        val marker = data.progressCar?.makeSquare()?.scale(VEHICLE_SIZE, VEHICLE_SIZE)
+            ?.apply { density = 0 }
+        drawProgress(progress, marker, context.getUnfilledLineColour(), context.getFilledLineColour())
+    }
+    val imagesLeft = (width / 2f) - ((car?.width ?: driver?.width ?: 0) / 2f)
+    val hasDetails = title != null || subtitle != null
+    val imageHeight = car?.height ?: driver?.height ?: 0
+    val imagesTop = if (hasDetails) CANVAS_PADDING * 1.5f else (height - imageHeight) / 2f
+    car?.let { drawBitmap(it, imagesLeft, imagesTop, null) }
+    driver?.let { drawBitmap(it, if (car != null) imagesLeft - 8f else imagesLeft, imagesTop, null) }
+    if (!hasDetails) return
+    val titleTop = if (imageHeight > 0) {
+        imagesTop + imageHeight + 16f + FONT_BIGGER
+    } else {
+        height / 2f
+    }
+    val subtitleTop = if (title != null) titleTop + 8f + FONT_SMALLER else titleTop
     textPaint.typeface = Typeface.create(font, Typeface.BOLD)
     textPaint.color = context.getTextColour()
     textPaint.textSize = FONT_BIGGER
-    drawText(data.expandedTitle, width / 2f, titleTop, textPaint)
+    title?.let { drawText(it, width / 2f, titleTop, textPaint) }
     textPaint.typeface = font
     textPaint.textSize = FONT_SMALLER
-    drawText(data.expandedSubtitle, width / 2f, subtitleTop, textPaint)
+    subtitle?.let { drawText(it, width / 2f, subtitleTop, textPaint) }
 }
 
 private fun Context.getBackground(): Int {
@@ -106,7 +116,7 @@ private fun Context.getFont(): Typeface? {
 
 private fun Canvas.drawProgress(
     end: Float,
-    car: Bitmap,
+    car: Bitmap?,
     unfilledColour: Int,
     filledColour: Int
 ) {
@@ -121,8 +131,7 @@ private fun Canvas.drawProgress(
     drawPaint.color = filledColour
     val progressPath = createRoundedPath(offsetEnd + endOffset, 1f + startOffset)
     drawPath(progressPath, drawPaint)
-    val carPosition = progressPath.getVehiclePosition()
-    drawBitmap(car, carPosition, null)
+    car?.let { drawBitmap(it, progressPath.getVehiclePosition(), null) }
     restore()
 }
 

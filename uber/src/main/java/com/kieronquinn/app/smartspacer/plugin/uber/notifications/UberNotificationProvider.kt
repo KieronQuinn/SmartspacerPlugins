@@ -52,8 +52,18 @@ class UberNotificationProvider: SmartspacerNotificationProvider() {
         isListenerEnabled: Boolean,
         notifications: List<StatusBarNotification>
     ) {
-        val data = notifications.mapNotNull {
-            it.notification.bigContentView?.processRemoteViews(it, it.notification.smallIcon)
+        val data = notifications.mapNotNull { notification ->
+            if (notification.packageName != PACKAGE_NAME) return@mapNotNull null
+            val expandedView = notification.notification.bigContentView ?: return@mapNotNull null
+            val legacy = try {
+                notification.notification.smallIcon?.let { icon ->
+                    expandedView.processRemoteViews(notification, icon)
+                }
+            } catch (e: Exception) {
+                Log.d(this::class.java.simpleName, "Error parsing legacy Uber notification", e)
+                null
+            }
+            legacy ?: expandedView.parseCustomUberRide(provideContext(), notification)
         }
         notificationRepository.setNotifications(data)
     }
