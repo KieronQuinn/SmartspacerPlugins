@@ -5,7 +5,7 @@ import android.graphics.Canvas
 
 fun Bitmap.makeSquare(): Bitmap {
     val maxSize = maxOf(width, height)
-    return Bitmap.createBitmap(maxSize, maxSize, config).apply {
+    return Bitmap.createBitmap(maxSize, maxSize, config ?: Bitmap.Config.ARGB_8888).apply {
         val canvas = Canvas(this)
         canvas.drawBitmap(
             this@makeSquare,
